@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" data-surface="black" data-shape="notch" data-progress="wave">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NotchPixel — Dynamic Island</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="16.5" cy="16" r="2.6"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.3 3.6 8.5S14.4 18.1 12 20.5c-2.4-2.4-3.6-5.3-3.6-8.5S9.6 5.9 12 3.5Z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15L18 15.5Z"/><path d="M10 21h4"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h3.2l1.8 2.2h7.9a2 2 0 0 1 2 2v7.3a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2V7.5Z"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16" rx="2.5"/><path d="M9 4.5V3.8A1.3 1.3 0 0 1 10.3 2.5h3.4A1.3 1.3 0 0 1 15 3.8v.7"/><path d="M8.8 10.5h6.4M8.8 14.5h4.4"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11"/><circle cx="4.6" cy="6.5" r="1.1"/><circle cx="4.6" cy="12" r="1.1"/><circle cx="4.6" cy="17.5" r="1.1"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9.2" y="3" width="5.6" height="10" rx="2.8"/><path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.7V21"/></symbol>
+  <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M9.2 5.4a2.8 2.8 0 0 1 5.6 0v4.4M9.2 8.4v1.8M5.8 11.5a6.2 6.2 0 0 0 9.9 4.8M12 17.7V21"/><path d="m4 3.8 16 16.4"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.2v2.1M12 18.7v2.1M4.6 7.7l1.8 1M17.6 15.3l1.8 1M4.6 16.3l1.8-1M17.6 8.7l1.8-1"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.6" width="10" height="18.8" rx="3"/><path d="M10.7 5.4h2.6"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.4 2.8 5.6 13.4h5.1l-.9 7.8 8-10.7h-5.2l.8-7.7Z"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="10.5" rx="2"/><path d="M2.5 18.8h19"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.8 12.6 4.6 4.6 9.8-10.4"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10.5 13.5M21 3l-6.6 18-3.9-7.5L3 9.6 21 3Z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<div class="wall" aria-hidden="true"></div>
+
+<!-- island -->
+<div class="island" id="island">
+  <button class="pill" id="pill" type="button" aria-label="Open the island" aria-expanded="false" aria-controls="card">
+    <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  </button>
+
+  <section class="card" id="card" role="dialog" aria-label="NotchPixel island" tabindex="-1">
+    <nav class="tabs" role="tablist" aria-label="Island tools">
+      <button class="tab" role="tab" data-view="music" aria-label="Music"><svg class="ico"><use href="#i-music"/></svg></button>
+      <button class="tab" role="tab" data-view="sites" aria-label="Web drawer"><svg class="ico"><use href="#i-globe"/></svg></button>
+      <button class="tab" role="tab" data-view="notifications" aria-label="Notifications"><svg class="ico"><use href="#i-bell"/></svg><span class="tab-dot" id="notifDot"></span></button>
+      <button class="tab" role="tab" data-view="shelf" aria-label="File shelf"><svg class="ico"><use href="#i-folder"/></svg></button>
+      <button class="tab" role="tab" data-view="clipboard" aria-label="Clipboard"><svg class="ico"><use href="#i-clipboard"/></svg></button>
+      <button class="tab" role="tab" data-view="widgets" aria-label="Widgets"><svg class="ico"><use href="#i-grid"/></svg></button>
+      <button class="tab" role="tab" data-view="reminders" aria-label="Reminders"><svg class="ico"><use href="#i-list"/></svg></button>
+      <button class="tab" role="tab" data-view="mic" aria-label="Mic"><svg class="ico"><use href="#i-mic"/></svg></button>
+      <button class="tab" role="tab" data-view="settings" aria-label="Appearance"><svg class="ico"><use href="#i-gear"/></svg></button>
+    </nav>
+
+    <div class="views">
+      <!-- music -->
+      <div class="view" data-view="music">
+        <div class="now">
+          <span class="art" id="art"></span>
+          <span class="meta"><b id="trackTitle">Midnight City</b><em id="trackArtist">M83 · Hurry Up, We're Dreaming</em></span>
+          <span class="ctrl">
+            <button class="cbtn" data-act="prev" aria-label="Previous">◀◀</button>
+            <button class="cbtn play" data-act="play" id="playBtn" aria-label="Play">▶</button>
+            <button class="cbtn" data-act="next" aria-label="Next">▶▶</button>
+          </span>
+        </div>
+        <p class="lyric" id="lyric">Waiting for a ride in the dark…</p>
+        <div class="scrub" id="scrub">
+          <div class="bar"><i id="fill"></i></div>
+          <span id="tCur">0:00</span><span id="tDur">3:22</span>
+        </div>
+      </div>
+
+      <!-- sites -->
+      <div class="view" data-view="sites">
+        <div class="sites" id="sites">
+          <button class="site" data-site="YT Music"><span class="sico yt">▶</span><span><b>YT Music</b><em>music.youtube…</em></span></button>
+          <button class="site" data-site="YouTube"><span class="sico yt2">▶</span><span><b>YouTube</b><em>youtube.com</em></span></button>
+          <button class="site" data-site="Spotify"><span class="sico sp">≋</span><span><b>Spotify</b><em>open.spotify.com</em></span></button>
+          <button class="site add" id="addSite"><svg class="ico"><use href="#i-plus"/></svg>Add a site</button>
+        </div>
+        <p class="note">Add a site: any page, signed in, one click away.</p>
+      </div>
+
+      <!-- notifications -->
+      <div class="view" data-view="notifications">
+        <div class="list" id="notifs"></div>
+        <p class="note" id="notifNote">One tidy list that never leaves your PC.</p>
+      </div>
+
+      <!-- shelf -->
+      <div class="view" data-view="shelf">
+        <div class="row-head">
+          <b id="shelfCount">Shelf · 5 files</b>
+          <button class="ghost" id="sendBtn"><svg class="ico"><use href="#i-phone"/></svg>Send to phone</button>
+        </div>
+        <div class="files">
+          <button class="file"><span class="thumb sunset"></span><em>Sunset…png</em></button>
+          <button class="file"><span class="thumb movie">▶</span><em>Launch…mp4</em></button>
+          <button class="file"><span class="thumb vinyl"></span><em>Night…mp3</em></button>
+          <button class="file"><span class="thumb pdf">PDF</span><em>Invoice-…pdf</em></button>
+          <button class="file"><span class="thumb zip">ZIP</span><em>Brand kit.zip</em></button>
+        </div>
+        <div class="qr" id="qr" hidden>
+          <span class="qr-code" aria-hidden="true"></span>
+          <span class="qr-txt"><b>Scan with your phone</b><em>Files download over the same Wi-Fi. No account.</em></span>
+        </div>
+      </div>
+
+      <!-- clipboard -->
+      <div class="view" data-view="clipboard">
+        <div class="chips" id="clipChips">
+          <button class="chip on" data-kind="all">All</button>
+          <button class="chip" data-kind="text">Text</button>
+          <button class="chip" data-kind="link">Links</button>
+          <button class="chip" data-kind="image">Images</button>
+          <button class="chip" data-kind="file">Files</button>
+          <button class="chip" data-kind="snippet">Snippets</button>
+        </div>
+        <div class="clips" id="clips"></div>
+      </div>
+
+      <!-- widgets -->
+      <div class="view" data-view="widgets">
+        <div class="widgets">
+          <div class="wgt wide">
+            <b class="clock"><span id="clockMain">--:--</span><em id="clockAm">--</em></b>
+            <span class="wmeta"><svg class="ico"><use href="#i-globe"/></svg><span id="clockDay">--</span></span>
+            <span class="wmeta">Tokyo <span id="tokyo">--:--</span></span>
+          </div>
+          <div class="wgt">
+            <b class="whead"><svg class="ico"><use href="#i-list"/></svg>To do <span id="todoCount">2</span></b>
+            <label class="todo"><input type="checkbox" /><span>Send the invoice</span></label>
+            <label class="todo"><input type="checkbox" /><span>Book the dentist</span></label>
+          </div>
+          <div class="wgt weather">
+            <svg class="ico sun"><use href="#i-bolt"/></svg>
+            <b class="temp">20°</b>
+            <em>Sunny · London</em>
+          </div>
+          <div class="wgt">
+            <b class="whead"><svg class="ico"><use href="#i-laptop"/></svg>This PC</b>
+            <div class="meter"><i style="width:100%"></i></div>
+            <em>Battery 100% · charging</em>
+          </div>
+        </div>
+      </div>
+
+      <!-- reminders -->
+      <div class="view" data-view="reminders">
+        <form class="add-rem" id="remForm">
+          <input id="remInput" type="text" placeholder="Remind me to…" autocomplete="off" />
+          <button class="ghost" type="submit">Add</button>
+        </form>
+        <div class="list" id="rems"></div>
+      </div>
+
+      <!-- mic -->
+      <div class="view" data-view="mic">
+        <div class="mic-card">
+          <span class="mic-state" id="micState"><svg class="ico"><use href="#i-mic"/></svg>Mic is live</span>
+          <span class="mic-timer" id="micTimer">00:00</span>
+          <button class="ghost" id="micBtn">Mute every app</button>
+          <p class="note">Ctrl + Alt + M from anywhere.</p>
+        </div>
+      </div>
+
+      <!-- settings -->
+      <div class="view" data-view="settings">
+        <div class="set">
+          <span class="set-label">Shape</span>
+          <p class="set-note">A floating island under the top edge, or a notch that hangs from it.</p>
+          <div class="chips" id="shapeChips">
+            <button class="chip" data-shape="island">Island</button>
+            <button class="chip" data-shape="notch">Notch</button>
+          </div>
+        </div>
+        <div class="set">
+          <span class="set-label">Surface</span>
+          <p class="set-note">The island's colour. The soft themes each bring their own accent and edge.</p>
+          <div class="chips" id="surfaceChips">
+            <button class="chip swatch" data-surface="black"><i style="--sw:#08090c"></i>Black</button>
+            <button class="chip swatch" data-surface="graphite"><i style="--sw:#1c2027"></i>Graphite</button>
+            <button class="chip swatch" data-surface="rose"><i style="--sw:#f6dee4"></i>Rose</button>
+            <button class="chip swatch" data-surface="lavender"><i style="--sw:#e8e4f8"></i>Lavender</button>
+            <button class="chip swatch" data-surface="peach"><i style="--sw:#fbe7d7"></i>Peach</button>
+            <button class="chip swatch" data-surface="sakura"><i style="--sw:#fde5ef"></i>Sakura</button>
+          </div>
+        </div>
+        <div class="set">
+          <span class="set-label">Progress bar</span>
+          <p class="set-note">How the card shows how far the song has played.</p>
+          <div class="chips" id="progressChips">
+            <button class="chip" data-progress="wave">Wave</button>
+            <button class="chip" data-progress="pixels">Pixels</button>
+            <button class="chip" data-progress="comet">Comet</button>
+            <button class="chip" data-progress="simple">Simple</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<p class="hint" id="hint">Hover the island</p>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>
