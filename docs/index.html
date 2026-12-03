@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NotchPixel — a Dynamic Island for Windows</title>
+<meta name="description" content="NotchPixel turns the top of your Windows screen into a Dynamic Island: music controls, clipboard history, a file shelf that sends to your phone, reminders, widgets and a system-wide mic mute." />
+<meta property="og:title" content="NotchPixel — a Dynamic Island for Windows" />
+<meta property="og:description" content="Music, clipboard, files, reminders, widgets and mic mute in one island at the top of your screen." />
+<link rel="icon" href="icon.png" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="#top">
+    <img src="icon.png" alt="" width="26" height="26" />
+    <span>NotchPixel</span>
+  </a>
+  <nav>
+    <a href="#features">Features</a>
+    <a href="#how">How it works</a>
+    <a href="#install">Install</a>
+  </nav>
+  <a class="btn btn-ghost" href="https://github.com/thomas-m-njuguna/Dynamic-Windows-Nothch" target="_blank" rel="noopener">GitHub ↗</a>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <p class="eyebrow">Windows 11 · Windows 10 · Electron · open source</p>
+    <h1>A Dynamic Island<br />for your Windows PC.</h1>
+    <p class="lede">
+      A small pill sits at the top of your screen. Hover it and it grows into a panel:
+      what's playing, what you copied, the files you're working with, what's next today.
+      Never a taskbar icon, never an app switch.
+    </p>
+
+    <div class="demo" id="demo">
+      <div class="island" id="island">
+        <button class="pill" id="pill" type="button" aria-label="Open the island">
+          <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </button>
+        <section class="card" id="card" aria-label="Island panel">
+          <div class="card-inner">
+            <div class="tabs" aria-hidden="true">
+              <span class="tab on"></span><span class="tab"></span><span class="tab"></span><span class="tab"></span>
+              <span class="tab"></span><span class="tab"></span><span class="tab"></span><span class="tab"></span>
+            </div>
+            <div class="music">
+              <span class="art"></span>
+              <span class="meta"><b>Everything in its right place</b><em>Radiohead · Kid A</em></span>
+              <span class="ctrl" aria-hidden="true">
+                <span class="cbtn">◀◀</span><span class="cbtn play">❚❚</span><span class="cbtn">▶▶</span>
+              </span>
+            </div>
+            <div class="scrub"><span class="bar"><i></i></span><em>1:24</em><em>4:07</em></div>
+            <div class="row">
+              <span class="chip on">Text</span><span class="chip">Links</span><span class="chip">Images</span>
+              <span class="grow"></span><span class="count">6 items</span>
+            </div>
+            <div class="clips" aria-hidden="true">
+              <span class="clip"><b>api.notchpixel.dev</b><em>copied 2m ago</em></span>
+              <span class="clip"><b>design-review-notes.md</b><em>pinned</em></span>
+              <span class="clip"><b>1920 × 1080</b><em>screenshot</em></span>
+            </div>
+          </div>
+        </section>
+      </div>
+      <p class="hint">Hover the pill — this is the real interaction, rebuilt in the browser.</p>
+    </div>
+
+    <div class="cta">
+      <a class="btn btn-primary" href="#install">Get it on Windows</a>
+      <a class="btn btn-ghost" href="https://github.com/thomas-m-njuguna/Dynamic-Windows-Nothch" target="_blank" rel="noopener">Read the source</a>
+    </div>
+    <p class="fineprint">Runs locally. No account, no telemetry, no upload.</p>
+  </section>
+
+  <section id="features" class="band">
+    <h2>Everything you keep reaching for.</h2>
+    <p class="sub">Ten tabs, one surface, keyboard-first.</p>
+    <div class="grid">
+      <article class="feat">
+        <h3>Now playing</h3>
+        <p>Reads Windows' own media session, so Spotify, YouTube, Apple Music and browser players all appear — with play, pause, skip and a live position bar.</p>
+      </article>
+      <article class="feat">
+        <h3>Clipboard history</h3>
+        <p>Text, links, snippets and screenshots land in the island as you copy. Pin the ones you reuse, click any item to put it back on the clipboard.</p>
+      </article>
+      <article class="feat">
+        <h3>A shelf for files</h3>
+        <p>Drop files in, drag them out into any app. Files stay where they are on disk — the island only remembers the path.</p>
+      </article>
+      <article class="feat">
+        <h3>Send to your phone</h3>
+        <p>One button starts a local web server and shows a QR code. Scan it and the same files download over your Wi-Fi. Nothing leaves the network.</p>
+      </article>
+      <article class="feat">
+        <h3>Reminders</h3>
+        <p>Type it, pick a time, done. A Windows notification fires when it's due, with snooze and complete right in the island.</p>
+      </article>
+      <article class="feat">
+        <h3>Widgets</h3>
+        <p>Clock, Tokyo time, weather for the city your time zone points at, battery, CPU, RAM and disk — all read from the machine you're on.</p>
+      </article>
+      <article class="feat">
+        <h3>Mic mute, everywhere</h3>
+        <p>One shortcut mutes the default microphone for every app at once, straight through Windows Core Audio, and shows how long you've been muted.</p>
+      </article>
+      <article class="feat">
+        <h3>Make it yours</h3>
+        <p>Island or notch shape, six surfaces, four progress-bar styles, and start-with-Windows. The choice is remembered between launches.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="how" class="band split">
+    <div>
+      <h2>Built like a real desktop app, because it is one.</h2>
+      <p class="sub">Not a browser tab pretending to be a widget.</p>
+      <ul class="points">
+        <li><b>Always on top, never in the way.</b> The window is frameless and transparent, and only the island takes clicks — everywhere else the mouse passes straight through to whatever is underneath.</li>
+        <li><b>Real Windows APIs.</b> Media through the System Media Transport Controls, mute through Core Audio, notifications through the Windows action centre, clipboard through the system clipboard.</li>
+        <li><b>Local by default.</b> Clips, reminders, settings and shelf entries live in one JSON file in your own AppData folder. There is no server to send them to.</li>
+      </ul>
+    </div>
+    <div class="keys">
+      <h3>Shortcuts</h3>
+      <dl>
+        <div><dt><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>N</kbd></dt><dd>Open the island</dd></div>
+        <div><dt><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>M</kbd></dt><dd>Mute or unmute the mic</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Close the panel</dd></div>
+        <div><dt>Hover</dt><dd>Grow the pill into the panel</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="install" class="band install">
+    <h2>Install</h2>
+    <p class="sub">Windows 10 or 11, and Node.js 18 or newer. Two commands.</p>
+    <pre><code>git clone https://github.com/thomas-m-njuguna/Dynamic-Windows-Nothch.git
+cd Dynamic-Windows-Nothch
+npm install
+npm start</code></pre>
+    <p class="note">The app opens as a pill at the top centre of your main display and stays out of the taskbar. Quit it from the tray icon or the island's appearance tab.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://github.com/thomas-m-njuguna/Dynamic-Windows-Nothch" target="_blank" rel="noopener">Open the repository</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="foot-inner">
+    <span>Built by <b>Thomas Mulwa</b>.</span>
+    <span class="sep">·</span>
+    <a href="https://github.com/thomas-m-njuguna" target="_blank" rel="noopener">github.com/thomas-m-njuguna</a>
+    <span class="sep">·</span>
+    <a href="https://github.com/thomas-m-njuguna/Dynamic-Windows-Nothch" target="_blank" rel="noopener">Source</a>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
