@@ -3,18 +3,59 @@
   "productName": "NotchPixel",
   "version": "0.1.0",
   "private": true,
+  "author": {
+    "name": "Thomas Mulwa",
+    "email": "thomas-m-njuguna@users.noreply.github.com"
+  },
   "description": "The Dynamic Island for Windows — music, clipboard, shelf, reminders, widgets, mic mute and files to your phone.",
   "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
     "dev": "electron . --dev",
     "install:win": "powershell.exe -ExecutionPolicy Bypass -File install-windows.ps1",
-    "shortcut:win": "powershell.exe -ExecutionPolicy Bypass -File create-shortcuts.ps1"
+    "shortcut:win": "powershell.exe -ExecutionPolicy Bypass -File create-shortcuts.ps1",
+    "build:win": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "com.notchpixel.app",
+    "productName": "NotchPixel",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "src/main/*.ps1"
+    ],
+    "win": {
+      "icon": "assets/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "NotchPixel",
+      "artifactName": "NotchPixel-Setup-${version}.${ext}"
+    }
   },
   "dependencies": {
     "qrcode": "^1.5.4"
   },
   "devDependencies": {
-    "electron": "latest"
+    "electron": "latest",
+    "electron-builder": "^26.18.0"
   }
 }

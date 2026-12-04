@@ -15,6 +15,13 @@ const cal = require('./calendar');
 
 const isDev = process.argv.includes('--dev');
 const ROOT = path.join(__dirname, '..', '..');
+
+/* PowerShell helpers are unpacked next to app.asar in an installed build,
+   because Windows cannot execute a script from inside the archive */
+const scriptPath = (name) => {
+  const full = path.join(__dirname, name);
+  return app.isPackaged ? full.replace('app.asar', 'app.asar.unpacked') : full;
+};
 const WIN_W = 720;
 const WIN_H = 620;
 
@@ -36,7 +43,7 @@ const runPS = (script, args = [], timeout = 6000) =>
   new Promise((resolve) => {
     execFile(
       'powershell.exe',
-      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(__dirname, script), ...args],
+      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', scriptPath(script), ...args],
       { windowsHide: true, timeout },
       (err, stdout) => resolve(err ? '' : String(stdout).trim())
     );
@@ -88,7 +95,7 @@ function ensureMediaWorker() {
   try {
     const child = spawn(
       'powershell.exe',
-      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(__dirname, 'media.ps1'), 'serve'],
+      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', scriptPath('media.ps1'), 'serve'],
       { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] }
     );
     child.stdout.setEncoding('utf8');
