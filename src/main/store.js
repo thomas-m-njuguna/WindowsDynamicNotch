@@ -8,7 +8,7 @@ const filePath = () => path.join(app.getPath('userData'), 'notchpixel.json');
 const DEFAULTS = {
   settings: {
     shape: 'notch',
-    surface: 'black',
+    surface: 'emerald',
     progress: 'wave',
     launchAtStartup: true,
     pollMedia: true

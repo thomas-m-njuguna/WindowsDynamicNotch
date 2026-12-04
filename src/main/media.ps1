@@ -25,39 +25,90 @@ function Get-Manager {
   return $script:manager
 }
 
-function Invoke-MediaAction([string]$cmd) {
+# Several players can be open at once (a video in a browser, a song in Spotify,
+# a second browser tab). Windows exposes all of them as sessions, so return the
+# whole list with an index, and send that index back when a button is pressed.
+function Invoke-MediaAction([string]$raw) {
+  $parts = $raw.Split(':', 3)
+  $cmd = $parts[0].Trim().ToLower()
+  $index = 0
+  if ($parts.Length -gt 1) { [void][int]::TryParse($parts[1], [ref]$index) }
+  $seekPosition = 0.0
+  if ($cmd -eq 'seek' -and $parts.Length -gt 2) { [void][double]::TryParse($parts[2], [ref]$seekPosition) }
+
   try {
     $manager = Get-Manager
-    $session = $manager.GetCurrentSession()
-    if ($null -eq $session) { return '{"playing":false}' }
+    $sessions = $manager.GetSessions()
+    if ($null -eq $sessions -or $sessions.Count -eq 0) { return '{"playing":false,"sessions":[]}' }
+    if ($index -lt 0 -or $index -ge $sessions.Count) { $index = 0 }
 
     if ($cmd -ne 'get') {
+      $target = $sessions[$index]
       try {
         switch ($cmd) {
-          'toggle' { $null = $session.TryTogglePlayPauseAsync() }
-          'next'   { $null = $session.TrySkipNextAsync() }
-          'prev'   { $null = $session.TrySkipPreviousAsync() }
+          'toggle' { $null = $target.TryTogglePlayPauseAsync() }
+          'next'   { $null = $target.TrySkipNextAsync() }
+          'prev'   { $null = $target.TrySkipPreviousAsync() }
+          'seek'   { $null = $target.TryChangePlaybackPositionAsync([long]([math]::Max(0, $seekPosition) * 10000000)) }
         }
       } catch { }
     }
 
-    $props = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
-    $info = $session.GetPlaybackInfo()
-    $timeline = $session.GetTimelineProperties()
+    $current = $manager.GetCurrentSession()
+    $currentApp = ''
+    if ($null -ne $current) { $currentApp = [string]$current.SourceAppUserModelId }
+
+    $listed = @()
+    $marked = $false
+    $limit = [math]::Min($sessions.Count, 8)
+    for ($i = 0; $i -lt $limit; $i++) {
+      $s = $sessions[$i]
+      try {
+        $props = Await ($s.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+        $info = $s.GetPlaybackInfo()
+        $timeline = $s.GetTimelineProperties()
+      } catch { continue }
+
+      $isCurrent = $false
+      if (-not $marked -and [string]$s.SourceAppUserModelId -eq $currentApp) {
+        $isCurrent = $true
+        $marked = $true
+      }
+      $status = [string]$info.PlaybackStatus
+
+      $listed += @{
+        i        = $i
+        app      = [string]$s.SourceAppUserModelId
+        title    = [string]$props.Title
+        artist   = [string]$props.Artist
+        album    = [string]$props.AlbumTitle
+        status   = $status
+        playing  = ($status -eq 'Playing')
+        position = [math]::Round($timeline.Position.TotalSeconds, 1)
+        duration = [math]::Round($timeline.EndTime.TotalSeconds, 1)
+        current  = $isCurrent
+      }
+    }
+
+    if ($listed.Count -eq 0) { return '{"playing":false,"sessions":[]}' }
+
+    $pick = $listed | Where-Object { $_.i -eq $index } | Select-Object -First 1
+    if ($null -eq $pick) { $pick = $listed[0] }
 
     return (@{
       playing  = $true
-      app      = $session.SourceAppUserModelId
-      title    = $props.Title
-      artist   = $props.Artist
-      album    = $props.AlbumTitle
-      status   = [string]$info.PlaybackStatus
-      position = [math]::Round($timeline.Position.TotalSeconds, 1)
-      duration = [math]::Round($timeline.EndTime.TotalSeconds, 1)
-    } | ConvertTo-Json -Compress)
+      app      = $pick.app
+      title    = $pick.title
+      artist   = $pick.artist
+      album    = $pick.album
+      status   = $pick.status
+      position = $pick.position
+      duration = $pick.duration
+      sessions = $listed
+    } | ConvertTo-Json -Compress -Depth 5)
   } catch {
     $script:manager = $null
-    return '{"playing":false}'
+    return '{"playing":false,"sessions":[]}'
   }
 }
 

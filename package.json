@@ -7,7 +7,9 @@
   "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
-    "dev": "electron . --dev"
+    "dev": "electron . --dev",
+    "install:win": "powershell.exe -ExecutionPolicy Bypass -File install-windows.ps1",
+    "shortcut:win": "powershell.exe -ExecutionPolicy Bypass -File create-shortcuts.ps1"
   },
   "dependencies": {
     "qrcode": "^1.5.4"

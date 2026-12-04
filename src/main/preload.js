@@ -32,6 +32,13 @@ contextBridge.exposeInMainWorld('np', {
   doneReminder: (id) => ipcRenderer.invoke('reminders:done', id),
   snoozeReminder: (id) => ipcRenderer.invoke('reminders:snooze', id),
 
+  calendarState: () => ipcRenderer.invoke('calendar:state'),
+  calendarIcal: (url) => ipcRenderer.invoke('calendar:ical', url),
+  calendarGoogle: (clientId) => ipcRenderer.invoke('calendar:google', clientId),
+  calendarSync: () => ipcRenderer.invoke('calendar:sync'),
+  calendarOff: () => ipcRenderer.invoke('calendar:off'),
+  calendarHolidayPrefs: (prefs) => ipcRenderer.invoke('calendar:holidays', prefs),
+
   mediaCommand: (action) => ipcRenderer.invoke('media:cmd', action),
   micGet: () => ipcRenderer.invoke('mic:get'),
   micToggle: () => ipcRenderer.invoke('mic:toggle'),
@@ -48,6 +55,7 @@ contextBridge.exposeInMainWorld('np', {
   onReminders: on('reminders'),
   onEvents: on('events'),
   onMedia: on('media'),
+  onCalendar: on('calendar'),
   onMic: on('mic'),
   onStats: on('stats'),
   onAgents: on('agents'),

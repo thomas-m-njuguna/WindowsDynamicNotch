@@ -11,11 +11,18 @@ const fsp = require('node:fs/promises');
 const crypto = require('node:crypto');
 const { execFile, spawn } = require('node:child_process');
 const { load, save } = require('./store');
+const cal = require('./calendar');
 
 const isDev = process.argv.includes('--dev');
 const ROOT = path.join(__dirname, '..', '..');
 const WIN_W = 720;
 const WIN_H = 620;
+
+/* Some Windows GPU drivers refuse per-pixel alpha for layered windows
+   (electron#40515), so the whole transparent window paints solid black around
+   the island. This app is nothing but a transparent window, so composite in
+   software unless the user opts back in with --gpu. Must run before ready. */
+if (!process.argv.includes('--gpu')) app.disableHardwareAcceleration();
 
 let win = null;
 let tray = null;
@@ -346,6 +353,21 @@ function stopShare() {
 
 /* ------------------------------------------------------------------ stats */
 let stats = {};
+let powerPollBusy = false;
+function pollPower() {
+  if (powerPollBusy) return;
+  powerPollBusy = true;
+  const script = `$src='using System; using System.Runtime.InteropServices; [StructLayout(LayoutKind.Sequential)] public struct NP_POWER_STATUS { public byte ACLineStatus; public byte BatteryFlag; public byte BatteryLifePercent; public byte SystemStatusFlag; public uint BatteryLifeTime; public uint BatteryFullLifeTime; } public class NP_POWER { [DllImport("kernel32.dll")] public static extern bool GetSystemPowerStatus(out NP_POWER_STATUS s); }'; Add-Type -TypeDefinition $src; $s=New-Object NP_POWER_STATUS; [void][NP_POWER]::GetSystemPowerStatus([ref]$s); $t=$null; try { $z=Get-CimInstance -Namespace root/wmi -ClassName MSAcpi_ThermalZoneTemperature -ErrorAction Stop | Where-Object { $_.CurrentTemperature -gt 0 } | Select-Object -First 1; if ($z) { $t=[math]::Round(($z.CurrentTemperature / 10) - 273.15,1) } } catch {}; [pscustomobject]@{ batterySeconds=$(if($s.BatteryLifeTime -ne [uint32]::MaxValue){$s.BatteryLifeTime}else{$null}); batterySaver=($s.SystemStatusFlag -eq 1); temperatureC=$t } | ConvertTo-Json -Compress`;
+  execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true, timeout: 15000, maxBuffer: 1024 * 1024 }, (err, stdout) => {
+    powerPollBusy = false;
+    if (err) return;
+    try {
+      const power = JSON.parse(stdout.trim());
+      stats = { ...stats, ...power };
+      send('stats', stats);
+    } catch { /* keep the last available power readings */ }
+  });
+}
 async function pollStats() {
   try {
     const cpus = os.cpus();
@@ -381,16 +403,21 @@ const AGENTS = [
 let agents = AGENTS.map((a) => ({ ...a, running: false }));
 
 function pollAgents() {
-  execFile('tasklist', ['/fo', 'csv', '/nh'], { windowsHide: true, timeout: 8000 }, (err, stdout) => {
-    if (err || !stdout) return;
-    const names = String(stdout)
-      .split(/\r?\n/)
-      .map((line) => (line.match(/^"([^"]+)"/) || [])[1])
-      .filter(Boolean)
-      .map((n) => n.toLowerCase().replace(/\.exe$/, ''));
-    agents = AGENTS.map((a) => ({ ...a, running: a.procs.some((p) => names.includes(p)) }));
-    send('agents', agents);
-  });
+  try {
+    const tasklist = path.join(process.env.SystemRoot || process.env.WINDIR || 'C:\\Windows', 'System32', 'tasklist.exe');
+    execFile(tasklist, ['/fo', 'csv', '/nh'], { windowsHide: true, timeout: 8000 }, (err, stdout) => {
+      if (err || !stdout) return;
+      const names = String(stdout)
+        .split(/\r?\n/)
+        .map((line) => (line.match(/^"([^"]+)"/) || [])[1])
+        .filter(Boolean)
+        .map((n) => n.toLowerCase().replace(/\.exe$/, ''));
+      agents = AGENTS.map((a) => ({ ...a, running: a.procs.some((p) => names.includes(p)) }));
+      send('agents', agents);
+    });
+  } catch {
+    /* Agent detection is optional; restricted Windows environments may block tasklist. */
+  }
 }
 
 /* --------------------------------------------------------------- reminders */
@@ -490,11 +517,56 @@ function createWindow() {
               opacity: cs.opacity, bg: cs.backgroundColor, radii: cs.borderRadius,
               rect: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)],
               innerH: Math.round(document.querySelector('.card-inner').getBoundingClientRect().height),
+              tips: document.querySelectorAll('[data-tip]').length,
+              sessionsHidden: document.getElementById('sessions').hidden,
               clips: document.querySelectorAll('.clip').length, files: document.querySelectorAll('.file').length,
               qr: !document.getElementById('sharePanel').hidden, err: window.__err || null }); })()`
         );
         log(info);
         log(`bounds ${JSON.stringify(islandRect)} pointerOver=${pointerOver}`);
+
+        const clipInfo = await win.webContents.executeJavaScript(`(async () => {
+          document.querySelector('.tab[data-view="clips"]').click();
+          await new Promise((r) => setTimeout(r, 320));
+          const box = document.querySelector('.clips');
+          const first = document.querySelector('.clip-text');
+          return JSON.stringify({
+            items: document.querySelectorAll('.clip').length,
+            client: box.clientHeight, scroll: box.scrollHeight,
+            overflowY: getComputedStyle(box).overflowY,
+            clamp: first ? getComputedStyle(first).webkitLineClamp : null,
+            sample: first ? first.textContent.slice(0, 48) : null,
+            cardH: Math.round(document.getElementById('card').getBoundingClientRect().height)
+          });
+        })()`);
+        log(`clips ${clipInfo}`);
+
+        if (process.env.NP_CAL_TEST) {
+          const st = await cal.connectIcal(process.env.NP_CAL_TEST);
+          log(`calendar ${JSON.stringify({
+            connected: st.connected,
+            error: st.error,
+            n: st.events.length,
+            list: st.events.slice(0, 12).map((e) => `${new Date(e.start).toISOString()} | ${e.title}${e.allDay ? ' (all day)' : ''}`)
+          })}`);
+          const ui = await win.webContents.executeJavaScript(`(async () => {
+            document.querySelector('.tab[data-view="calendar"]').click();
+            await new Promise((r) => setTimeout(r, 420));
+            const list = document.querySelector('.cal-list');
+            const who = document.querySelector('.cal-who');
+            const when = document.querySelector('.cal-when');
+            return JSON.stringify({
+              days: document.querySelectorAll('.cal-day').length,
+              rows: document.querySelectorAll('.cal-ev').length,
+              who: who ? who.textContent : null,
+              when: when ? when.textContent : null,
+              scroll: list ? [list.clientHeight, list.scrollHeight] : null,
+              setupShown: !!document.getElementById('calGForm')
+            });
+          })()`);
+          log(`calendar-ui ${ui}`);
+          cal.disconnect();
+        }
 
         const smoke = await win.webContents.executeJavaScript(`(async () => {
           const file = 'C:/Windows/System32/drivers/etc/hosts';
@@ -566,6 +638,7 @@ ipcMain.handle('bootstrap', () => ({
   mic: micState,
   stats,
   agents,
+  calendar: cal.state(),
   share: share ? { url: share.url, qr: share.qr } : null,
   versions: { app: app.getVersion(), electron: process.versions.electron, node: process.versions.node }
 }));
@@ -680,7 +753,9 @@ ipcMain.handle('reminders:snooze', (e, id) => {
 });
 
 ipcMain.handle('media:cmd', (e, action) => {
-  if (action === 'toggle') {
+  const cmd = String(action || 'get');
+  const base = cmd.split(':')[0];
+  if (base === 'toggle') {
     /* flip the button now, confirm with the player a moment later */
     media = {
       ...media,
@@ -690,9 +765,18 @@ ipcMain.handle('media:cmd', (e, action) => {
     };
     send('media', media);
   }
-  runMedia(action).then((raw) => { if (!applyMedia(raw)) pollMedia(); });
+  runMedia(cmd).then((raw) => { if (!applyMedia(raw)) pollMedia(); });
   return true;
 });
+
+/* calendar: reads through Google's API with a saved refresh token, or through
+   a shared iCal feed; the state is pushed to the renderer as it changes */
+ipcMain.handle('calendar:state', () => cal.state());
+ipcMain.handle('calendar:ical', (e, url) => cal.connectIcal(url));
+ipcMain.handle('calendar:google', (e, clientId) => cal.connectGoogle(clientId));
+ipcMain.handle('calendar:sync', () => cal.sync());
+ipcMain.handle('calendar:off', () => cal.disconnect());
+ipcMain.handle('calendar:holidays', (e, prefs) => cal.setHolidayPrefs(prefs));
 
 ipcMain.handle('mic:get', () => refreshMic('get'));
 ipcMain.handle('mic:toggle', () => refreshMic('toggle'));
@@ -705,7 +789,7 @@ ipcMain.handle('events:clear', () => {
 });
 
 ipcMain.handle('app:open', (e, target) => {
-  if (/^https?:\/\//i.test(target)) shell.openExternal(target);
+  if (/^https?:\/\//i.test(target) || target === 'ms-settings:batterysaver') shell.openExternal(target);
 });
 
 ipcMain.handle('app:dataFolder', () => shell.openPath(app.getPath('userData')));
@@ -725,11 +809,13 @@ function trackPointer() {
   const p = screen.getCursorScreenPoint();
   const x = p.x - b.x;
   const y = p.y - b.y;
+  /* exactly the island's own box: no heat zone around it, or the panel opens
+     while the cursor is still beside the pill */
   const over =
-    x >= islandRect.left - 6 &&
-    x <= islandRect.right + 6 &&
-    y >= islandRect.top - 8 &&
-    y <= islandRect.bottom + 8;
+    x >= islandRect.left &&
+    x <= islandRect.right &&
+    y >= islandRect.top &&
+    y <= islandRect.bottom;
 
   if (over === pointerOver) return;
   pointerOver = over;
@@ -738,6 +824,7 @@ function trackPointer() {
 }
 
 ipcMain.on('drag:start', (e, filePath) => {
+  if (typeof filePath !== 'string' || !path.isAbsolute(filePath) || !fs.existsSync(filePath)) return;
   const iconPath = path.join(ROOT, 'assets', 'icon.png');
   let icon = nativeImage.createFromPath(iconPath);
   icon = icon.isEmpty() ? nativeImage.createEmpty() : icon.resize({ width: 64, height: 64 });
@@ -763,6 +850,8 @@ if (!app.requestSingleInstanceLock()) {
 
     createWindow();
     createTray();
+    /* after the window exists: safeStorage needs the app ready to unseal tokens */
+    cal.start((s) => send('calendar', s));
 
     pollStats();
     pollMedia();
@@ -772,6 +861,8 @@ if (!app.requestSingleInstanceLock()) {
 
     setInterval(pollClipboard, 900);
     setInterval(pollStats, 3000);
+    pollPower();
+    setInterval(pollPower, 30000);
     setInterval(pollMedia, 1200);
     setInterval(pollAgents, 12000);
     setInterval(checkReminders, 15000);

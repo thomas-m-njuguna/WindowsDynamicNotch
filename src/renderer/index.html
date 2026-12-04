@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-surface="black" data-shape="notch" data-progress="wave">
+<html lang="en" data-surface="emerald" data-shape="notch" data-progress="wave">
 <head>
 <meta charset="utf-8" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com;" />
@@ -16,6 +16,7 @@
   <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16" rx="2.5"/><path d="M9 4.5V3.8A1.3 1.3 0 0 1 10.3 2.5h3.4A1.3 1.3 0 0 1 15 3.8v.7"/><path d="M8.8 10.5h6.4M8.8 14.5h4.4"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11"/><circle cx="4.6" cy="6.5" r="1.1"/><circle cx="4.6" cy="12" r="1.1"/><circle cx="4.6" cy="17.5" r="1.1"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.6"/><path d="M3.5 9.6h17M8 3.4v3.2M16 3.4v3.2"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9.2" y="3" width="5.6" height="10" rx="2.8"/><path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.7V21"/></symbol>
   <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M9.2 5.4a2.8 2.8 0 0 1 5.6 0v4.4M9.2 8.4v1.8M5.8 11.5a6.2 6.2 0 0 0 9.9 4.8M12 17.7V21"/><path d="m4 3.8 16 16.4"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.2v2.1M12 18.7v2.1M4.6 7.7l1.8 1M17.6 15.3l1.8 1M4.6 16.3l1.8-1M17.6 8.7l1.8-1"/></symbol>
@@ -39,22 +40,24 @@
   <section class="card" id="card" role="dialog" aria-label="NotchPixel island">
     <div class="card-inner">
     <nav class="tabs" role="tablist">
-      <button class="tab" data-view="music" aria-label="Music"><svg class="ico"><use href="#i-music"/></svg></button>
-      <button class="tab" data-view="web" aria-label="Web drawer"><svg class="ico"><use href="#i-globe"/></svg></button>
-      <button class="tab" data-view="events" aria-label="Notifications"><svg class="ico"><use href="#i-bell"/></svg><span class="tab-dot" id="eventDot"></span></button>
-      <button class="tab" data-view="shelf" aria-label="File shelf"><svg class="ico"><use href="#i-folder"/></svg></button>
-      <button class="tab" data-view="clips" aria-label="Clipboard"><svg class="ico"><use href="#i-clipboard"/></svg></button>
-      <button class="tab" data-view="widgets" aria-label="Widgets"><svg class="ico"><use href="#i-grid"/></svg></button>
-      <button class="tab" data-view="reminders" aria-label="Reminders"><svg class="ico"><use href="#i-list"/></svg></button>
-      <button class="tab" data-view="agents" aria-label="AI agents"><svg class="ico"><use href="#i-wand"/></svg></button>
-      <button class="tab" data-view="mic" aria-label="Mic"><svg class="ico" id="micTabIcon"><use href="#i-mic"/></svg></button>
-      <button class="tab" data-view="settings" aria-label="Appearance"><svg class="ico"><use href="#i-gear"/></svg></button>
+      <button class="tab" data-view="music" aria-label="Music" data-tip="Music"><svg class="ico"><use href="#i-music"/></svg></button>
+      <button class="tab" data-view="web" aria-label="Web drawer" data-tip="Pinned sites"><svg class="ico"><use href="#i-globe"/></svg></button>
+      <button class="tab" data-view="events" aria-label="Notifications" data-tip="Notifications"><svg class="ico"><use href="#i-bell"/></svg><span class="tab-dot" id="eventDot"></span></button>
+      <button class="tab" data-view="shelf" aria-label="File shelf" data-tip="File shelf"><svg class="ico"><use href="#i-folder"/></svg></button>
+      <button class="tab" data-view="clips" aria-label="Clipboard" data-tip="Clipboard"><svg class="ico"><use href="#i-clipboard"/></svg></button>
+      <button class="tab" data-view="widgets" aria-label="Widgets" data-tip="Widgets"><svg class="ico"><use href="#i-grid"/></svg></button>
+      <button class="tab" data-view="reminders" aria-label="Reminders" data-tip="Reminders"><svg class="ico"><use href="#i-list"/></svg></button>
+      <button class="tab" data-view="calendar" aria-label="Calendar" data-tip="Calendar"><svg class="ico"><use href="#i-cal"/></svg></button>
+      <button class="tab" data-view="agents" aria-label="AI agents" data-tip="AI agents"><svg class="ico"><use href="#i-wand"/></svg></button>
+      <button class="tab" data-view="mic" aria-label="Mic" data-tip="Microphone"><svg class="ico" id="micTabIcon"><use href="#i-mic"/></svg></button>
+      <button class="tab" data-view="settings" aria-label="Appearance" data-tip="Appearance"><svg class="ico"><use href="#i-gear"/></svg></button>
     </nav>
 
     <div class="views">
 
       <!-- music -->
       <div class="view" data-view="music">
+        <div class="sessions" id="sessions" hidden></div>
         <div class="now" id="mediaNow">
           <span class="art" id="mediaArt"><svg class="ico"><use href="#i-music"/></svg></span>
           <span class="meta">
@@ -62,13 +65,13 @@
             <em id="mediaArtist">Start music in any app</em>
           </span>
           <span class="ctrl">
-            <button class="cbtn" data-act="prev" aria-label="Previous">◀◀</button>
-            <button class="cbtn play" data-act="toggle" id="playBtn" aria-label="Play">▶</button>
-            <button class="cbtn" data-act="next" aria-label="Next">▶▶</button>
+            <button class="cbtn" data-act="prev" aria-label="Previous" data-tip="Previous">◀◀</button>
+            <button class="cbtn play" data-act="toggle" id="playBtn" aria-label="Play" data-tip="Play">▶</button>
+            <button class="cbtn" data-act="next" aria-label="Next" data-tip="Next">▶▶</button>
           </span>
         </div>
         <div class="scrub">
-          <div class="bar"><i id="mediaFill"></i></div>
+          <div class="bar"><i id="mediaFill"></i><input id="mediaSeek" type="range" min="0" max="0" step="1" value="0" aria-label="Seek in track" /></div>
           <span id="mediaCur">0:00</span><span id="mediaDur">0:00</span>
         </div>
         <p class="note" id="mediaNote">Read from Windows media controls — Spotify, YouTube, Apple Music, browsers.</p>
@@ -87,14 +90,14 @@
       <!-- events -->
       <div class="view" data-view="events">
         <div class="list" id="events"></div>
-        <div class="row-head end"><button class="ghost" id="clearEvents">Clear</button></div>
+        <div class="row-head end"><button class="ghost" id="clearEvents" data-tip="Clear the list">Clear</button></div>
       </div>
 
       <!-- shelf -->
       <div class="view" data-view="shelf">
         <div class="row-head">
           <b id="shelfCount">Shelf · 0 files</b>
-          <button class="ghost" id="shareBtn"><svg class="ico"><use href="#i-phone"/></svg>Send to phone</button>
+          <button class="ghost" id="shareBtn" data-tip="Open a local page your phone can scan"><svg class="ico"><use href="#i-phone"/></svg>Send to phone</button>
         </div>
         <div class="drop" id="drop">
           <p>Drop files here</p>
@@ -117,7 +120,7 @@
           <button class="chip" data-kind="snippet">Snippets</button>
         </div>
         <div class="clips" id="clips"></div>
-        <div class="row-head end"><button class="ghost" id="clearClips">Clear history</button></div>
+        <div class="row-head end"><button class="ghost" id="clearClips" data-tip="Unpinned items only">Clear history</button></div>
       </div>
 
       <!-- widgets -->
@@ -137,6 +140,13 @@
             <b class="whead"><svg class="ico"><use href="#i-laptop"/></svg>Battery <span id="battPlug"></span></b>
             <b class="temp" id="battPct">—</b>
             <div class="meter"><i id="battBar" style="width:0"></i></div>
+            <em id="battRemaining">Time remaining unavailable</em>
+            <div class="power-row"><span id="saverState">Battery saver status unavailable</span><button class="chip" id="saverSettings" type="button">Manage</button></div>
+          </div>
+          <div class="wgt">
+            <b class="whead"><svg class="ico"><use href="#i-laptop"/></svg>Device temperature</b>
+            <b class="temp" id="deviceTemp">—</b>
+            <em id="deviceTempNote">Checking available sensors…</em>
           </div>
           <div class="wgt">
             <b class="whead">CPU <span id="cpuPct">—</span></b>
@@ -161,6 +171,11 @@
           <button class="chip" data-min="60">+1 hour</button>
         </div>
         <div class="list" id="rems"></div>
+      </div>
+
+      <!-- calendar -->
+      <div class="view" data-view="calendar">
+        <div id="calBody"></div>
       </div>
 
       <!-- agents -->
@@ -192,12 +207,14 @@
         <div class="set">
           <span class="set-label">Surface</span>
           <div class="chips" id="surfaceChips">
-            <button class="chip swatch" data-surface="black"><i style="--sw:#08090c"></i>Black</button>
-            <button class="chip swatch" data-surface="graphite"><i style="--sw:#1c2027"></i>Graphite</button>
-            <button class="chip swatch" data-surface="rose"><i style="--sw:#f6dee4"></i>Rose</button>
-            <button class="chip swatch" data-surface="lavender"><i style="--sw:#e8e4f8"></i>Lavender</button>
-            <button class="chip swatch" data-surface="peach"><i style="--sw:#fbe7d7"></i>Peach</button>
-            <button class="chip swatch" data-surface="sakura"><i style="--sw:#fde5ef"></i>Sakura</button>
+            <button class="chip swatch" data-surface="emerald"><i style="--sw:#5EBE97"></i>Emerald</button>
+            <button class="chip swatch" data-surface="coral"><i style="--sw:#FF806A"></i>Coral</button>
+            <button class="chip swatch" data-surface="sapphire"><i style="--sw:#3B82F6"></i>Sapphire</button>
+            <button class="chip swatch" data-surface="gold"><i style="--sw:#D1A450"></i>Gold</button>
+            <button class="chip swatch" data-surface="rose"><i style="--sw:#C27C92"></i>Rose</button>
+            <button class="chip swatch" data-surface="lime"><i style="--sw:#8FD728"></i>Lime</button>
+            <button class="chip swatch" data-surface="teal"><i style="--sw:#2ED4C7"></i>Teal</button>
+            <button class="chip swatch" data-surface="amethyst"><i style="--sw:#A56DE2"></i>Amethyst</button>
           </div>
         </div>
         <div class="set">
