@@ -38,12 +38,15 @@ function Invoke-MediaAction([string]$raw) {
 
   try {
     $manager = Get-Manager
-    $sessions = $manager.GetSessions()
-    if ($null -eq $sessions -or $sessions.Count -eq 0) { return '{"playing":false,"sessions":[]}' }
-    if ($index -lt 0 -or $index -ge $sessions.Count) { $index = 0 }
+    # GetSessions() is a WinRT COM object with no .Count of its own, so PowerShell
+    # member-enumerates it and hands back one count per element ("1 1" with two
+    # players). [math]::Min() then throws and the whole listing came back empty.
+    $sessionList = @($manager.GetSessions())
+    if ($sessionList.Count -eq 0) { return '{"playing":false,"sessions":[]}' }
+    if ($index -lt 0 -or $index -ge $sessionList.Count) { $index = 0 }
 
     if ($cmd -ne 'get') {
-      $target = $sessions[$index]
+      $target = $sessionList[$index]
       try {
         switch ($cmd) {
           'toggle' { $null = $target.TryTogglePlayPauseAsync() }
@@ -60,9 +63,9 @@ function Invoke-MediaAction([string]$raw) {
 
     $listed = @()
     $marked = $false
-    $limit = [math]::Min($sessions.Count, 8)
+    $limit = [math]::Min($sessionList.Count, 8)
     for ($i = 0; $i -lt $limit; $i++) {
-      $s = $sessions[$i]
+      $s = $sessionList[$i]
       try {
         $props = Await ($s.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
         $info = $s.GetPlaybackInfo()
@@ -104,7 +107,7 @@ function Invoke-MediaAction([string]$raw) {
       status   = $pick.status
       position = $pick.position
       duration = $pick.duration
-      sessions = $listed
+      sessions = @($listed)
     } | ConvertTo-Json -Compress -Depth 5)
   } catch {
     $script:manager = $null

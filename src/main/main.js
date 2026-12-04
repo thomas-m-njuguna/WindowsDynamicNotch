@@ -526,6 +526,7 @@ function createWindow() {
               innerH: Math.round(document.querySelector('.card-inner').getBoundingClientRect().height),
               tips: document.querySelectorAll('[data-tip]').length,
               sessionsHidden: document.getElementById('sessions').hidden,
+              sessionChips: Array.from(document.querySelectorAll('.sess')).map((s) => s.textContent),
               clips: document.querySelectorAll('.clip').length, files: document.querySelectorAll('.file').length,
               qr: !document.getElementById('sharePanel').hidden, err: window.__err || null }); })()`
         );
