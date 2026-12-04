@@ -30,6 +30,9 @@
     "asarUnpack": [
       "src/main/*.ps1"
     ],
+    "electronLanguages": [
+      "en-US"
+    ],
     "win": {
       "icon": "assets/icon.png",
       "target": [
