@@ -167,6 +167,7 @@ html[data-shape="island"] .island.open .card { border-radius: var(--radius); }
   font-size: 10.5px; padding: 5px 10px; border-radius: 999px;
   background: var(--tile); border: 1px solid var(--tile-edge);
   color: color-mix(in srgb, var(--fg) 64%, transparent);
+  cursor: pointer;
   transition: background .15s ease, color .15s ease, border-color .15s ease;
 }
 .sess:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 9%, transparent); }

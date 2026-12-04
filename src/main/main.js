@@ -166,9 +166,15 @@ function applyMedia(raw) {
   return true;
 }
 
+let mediaPollBusy = false;
 async function pollMedia() {
-  if (!data.settings.pollMedia) return;
-  applyMedia(await runMedia('get'));
+  if (!data.settings.pollMedia || mediaPollBusy) return;
+  mediaPollBusy = true;
+  try {
+    applyMedia(await runMedia('get'));
+  } finally {
+    mediaPollBusy = false;
+  }
 }
 
 /* -------------------------------------------------------------------- mic */
@@ -777,6 +783,16 @@ ipcMain.handle('media:cmd', (e, action) => {
   return true;
 });
 
+/* raise the window of the player behind a session chip */
+ipcMain.handle('media:focus', async (e, index) => {
+  const raw = await runMedia(`focus:${Number(index) || 0}`);
+  try {
+    return JSON.parse(raw).focus === true;
+  } catch {
+    return false;
+  }
+});
+
 /* calendar: reads through Google's API with a saved refresh token, or through
    a shared iCal feed; the state is pushed to the renderer as it changes */
 ipcMain.handle('calendar:state', () => cal.state());
@@ -871,7 +887,8 @@ if (!app.requestSingleInstanceLock()) {
     setInterval(pollStats, 3000);
     pollPower();
     setInterval(pollPower, 30000);
-    setInterval(pollMedia, 1200);
+    /* WinRT is cheap in the long-lived worker, so follow the player closely */
+    setInterval(pollMedia, 700);
     setInterval(pollAgents, 12000);
     setInterval(checkReminders, 15000);
     setInterval(trackPointer, 90);

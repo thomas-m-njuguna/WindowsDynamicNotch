@@ -40,6 +40,7 @@ contextBridge.exposeInMainWorld('np', {
   calendarHolidayPrefs: (prefs) => ipcRenderer.invoke('calendar:holidays', prefs),
 
   mediaCommand: (action) => ipcRenderer.invoke('media:cmd', action),
+  mediaFocus: (index) => ipcRenderer.invoke('media:focus', index),
   micGet: () => ipcRenderer.invoke('mic:get'),
   micToggle: () => ipcRenderer.invoke('mic:toggle'),
 

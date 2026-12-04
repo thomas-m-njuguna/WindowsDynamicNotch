@@ -146,6 +146,39 @@ const mediaEls = {
 
 const sessionList = document.getElementById('sessions');
 let mediaIndex = 0;
+let mediaApp = '';
+let anchor = { key: '', at: 0, pos: 0, dur: 0, playing: false, reliable: false, last: 0 };
+
+/* Some players (Chromium browsers with a backgrounded tab) report a real
+   duration but a position that sits near zero forever. A player is trusted once
+   it is seen moving forward; until then the playhead runs on the local clock so
+   it never looks frozen. */
+function syncAnchor(src, playing) {
+  const key = `${src.app || ''}|${src.title || ''}`;
+  const dur = Number(src.duration) || 0;
+  const reported = Number(src.position) || 0;
+  if (key !== anchor.key) {
+    anchor = { key, at: Date.now(), pos: reported, dur, playing, reliable: false, last: reported };
+    return anchor;
+  }
+  const est = anchor.pos + (anchor.playing && playing ? (Date.now() - anchor.at) / 1000 : 0);
+  if (playing && reported > anchor.last + 0.25) anchor.reliable = true;
+  anchor.last = reported;
+
+  let pos;
+  if (!playing) pos = reported;
+  else if (anchor.reliable) pos = reported;
+  else if (reported > 10 && Math.abs(reported - est) > 10) pos = reported;
+  else pos = dur ? Math.min(dur, est) : est;
+  anchor = { ...anchor, at: Date.now(), pos: Math.max(0, pos), dur, playing };
+  return anchor;
+}
+
+/* where the playhead should sit right now, between polls */
+const currentPos = () => {
+  const pos = anchor.pos + (anchor.playing ? (Date.now() - anchor.at) / 1000 : 0);
+  return anchor.dur ? Math.min(anchor.dur, pos) : Math.max(0, pos);
+};
 
 /* "msedgewebview2.exe" or "Spotify.exe!Spotify" -> "Spotify" */
 const appLabel = (id) => {
@@ -175,10 +208,14 @@ function renderSessions(list, active) {
     chip.type = 'button';
     chip.className = `sess${active && s.i === active.i ? ' on' : ''}${s.playing ? ' live' : ''}`;
     chip.textContent = `${appLabel(s.app)} · ${s.title || 'No title'}`;
-    chip.title = `${appLabel(s.app)} — ${s.title || 'No title'}`;
-    chip.addEventListener('click', () => {
+    chip.title = `${appLabel(s.app)} — ${s.title || 'No title'}\nClick to open ${appLabel(s.app)}`;
+    chip.addEventListener('click', async () => {
       mediaIndex = s.i;
+      mediaApp = s.app;
       renderMedia(state.media);
+      const label = appLabel(s.app);
+      const raised = await api.mediaFocus(s.i);
+      toast(raised ? `Brought ${label} to the front` : `Could not find a ${label} window`);
     });
     sessionList.appendChild(chip);
   });
@@ -187,8 +224,12 @@ function renderSessions(list, active) {
 function renderMedia(m) {
   state.media = m || { playing: false };
   const list = Array.isArray(state.media.sessions) ? state.media.sessions : [];
-  const active = list.find((s) => s.i === mediaIndex) || list.find((s) => s.current) || list[0] || null;
-  if (active) mediaIndex = active.i;
+  /* session indexes shift when a player closes, so remember the app too: a stale
+     index must never leave the card showing a player that already stopped */
+  let active = list.find((s) => s.i === mediaIndex && (!mediaApp || s.app === mediaApp));
+  if (!active && mediaApp) active = list.find((s) => s.app === mediaApp);
+  if (!active) active = list.find((s) => s.current) || list[0] || null;
+  if (active) { mediaIndex = active.i; mediaApp = active.app; }
   renderSessions(list, active);
 
   const src = active || state.media;
@@ -204,6 +245,7 @@ function renderMedia(m) {
     mediaEls.play.textContent = '▶';
     mediaEls.play.dataset.tip = 'Play';
     mediaEls.note.textContent = 'Windows has no player open. Spotify, YouTube, Apple Music or a browser will show up here.';
+    anchor = { key: '', at: Date.now(), pos: 0, dur: 0, playing: false, reliable: false, last: 0 };
     pill.classList.add('paused');
     return;
   }
@@ -212,13 +254,15 @@ function renderMedia(m) {
   mediaEls.artist.textContent = [src.artist, src.album].filter(Boolean).join(' · ') || 'Unknown artist';
   mediaEls.play.textContent = playing ? '❚❚' : '▶';
   mediaEls.play.dataset.tip = playing ? 'Pause' : 'Play';
-  mediaEls.cur.textContent = fmtSec(src.position);
-  mediaEls.dur.textContent = fmtSec(src.duration);
-  const pct = src.duration ? (src.position / src.duration) * 100 : 0;
+  syncAnchor(src, playing);
+  const shown = currentPos();
+  mediaEls.cur.textContent = fmtSec(shown);
+  mediaEls.dur.textContent = fmtSec(anchor.dur);
+  const pct = anchor.dur ? (shown / anchor.dur) * 100 : 0;
   mediaEls.fill.style.width = `${Math.min(100, pct)}%`;
-  mediaEls.seek.max = String(Math.max(0, Math.floor(Number(src.duration) || 0)));
+  mediaEls.seek.max = String(Math.max(0, Math.floor(anchor.dur)));
   if (!mediaEls.seek.matches(':active') && !mediaEls.seek.dataset.dragging) {
-    mediaEls.seek.value = String(Math.max(0, Math.floor(Number(src.position) || 0)));
+    mediaEls.seek.value = String(Math.max(0, Math.floor(shown)));
   }
   const others = list.filter((s) => s.i !== src.i).length;
   mediaEls.note.textContent = src.app
@@ -226,6 +270,15 @@ function renderMedia(m) {
     : 'Windows media controls';
   pill.classList.toggle('paused', !playing);
 }
+
+setInterval(() => {
+  if (!anchor.playing || !anchor.dur) return;
+  if (mediaEls.seek.matches(':active') || mediaEls.seek.dataset.dragging) return;
+  const pos = currentPos();
+  mediaEls.cur.textContent = fmtSec(pos);
+  mediaEls.fill.style.width = `${Math.min(100, (pos / anchor.dur) * 100)}%`;
+  if (document.activeElement !== mediaEls.seek) mediaEls.seek.value = String(Math.floor(pos));
+}, 250);
 
 document.querySelectorAll('.cbtn').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -241,6 +294,7 @@ mediaEls.seek.addEventListener('input', () => {
 });
 mediaEls.seek.addEventListener('change', () => {
   api.mediaCommand(`seek:${mediaIndex}:${mediaEls.seek.value}`);
+  anchor = { ...anchor, at: Date.now(), pos: Number(mediaEls.seek.value) || 0 };
   delete mediaEls.seek.dataset.dragging;
 });
 
